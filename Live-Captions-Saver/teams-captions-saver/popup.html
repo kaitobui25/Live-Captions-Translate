@@ -441,6 +441,28 @@
         </div>
 
         <div class="settings-group">
+            <p class="settings-subheader">Translation Settings</p>
+            <div class="setting-item" style="flex-direction: column; align-items: stretch;">
+                <label for="sourceLanguage" class="setting-label">Source Language</label>
+                <select id="sourceLanguage" style="padding: 5px; border-radius: 4px; border: 1px solid #ccc; margin-bottom: 10px;">
+                    <option value="auto">Auto-detect</option>
+                    <option value="ja">Japanese (jp)</option>
+                    <option value="en">English (en)</option>
+                    <option value="vi">Vietnamese (vn)</option>
+                </select>
+            </div>
+            <div class="setting-item">
+                <label for="targetLanguage" class="setting-label">Target Language</label>
+                <select id="targetLanguage" style="padding: 5px; border-radius: 4px; border: 1px solid #ccc;">
+                    <option value="vi">Vietnamese (vn)</option>
+                    <option value="en">English (en)</option>
+                    <option value="ja">Japanese (jp)</option>
+                </select>
+            </div>
+            <p class="small-info-text">Choose the meeting language and translation language.</p>
+        </div>
+
+        <div class="settings-group">
             <p class="settings-subheader">Capture Settings</p>
             <div class="setting-item">
                 <label for="trackCaptionsToggle" class="setting-label">Track Live Captions</label>

@@ -24,10 +24,13 @@ async function translate(text, sourceLang, targetLang) {
 
   const body = {
     q: text,
-    source: sourceLang,
     target: targetLang,
     format: 'text',
   };
+
+  if (sourceLang && sourceLang !== 'auto') {
+    body.source = sourceLang;
+  }
 
   const response = await fetch(url, {
     method: 'POST',

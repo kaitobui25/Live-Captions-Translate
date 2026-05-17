@@ -1,6 +1,6 @@
-# Teams Live Caption Translation (JA → VI)
+# Teams Live Caption Translation
 
-Real-time subtitle translation overlay for Microsoft Teams — Japanese to Vietnamese.
+Real-time subtitle translation overlay for Microsoft Teams with customizable source and target languages.
 
 ## How it works
 
@@ -31,8 +31,6 @@ cd Translation-System/proxy-server
 Edit `.env`:
 ```
 GOOGLE_API_KEY=your_actual_key_here
-SOURCE_LANG=ja
-TARGET_LANG=vi
 ```
 
 > Get a key at: https://console.cloud.google.com/apis/credentials  
@@ -56,7 +54,7 @@ You should see:
 ╚══════════════════════════════════════════════════╝
   URL:       http://localhost:3001
   Provider:  google
-  Route:     ja → vi
+  Route:     Dynamic (Configured via Extension)
 ```
 
 ### Step 3 — Load extension in Chrome
@@ -70,9 +68,16 @@ You should see:
 
 1. Go to [teams.microsoft.com](https://teams.microsoft.com)
 2. Join a meeting
-3. Enable live captions (More → Language and speech → Turn on live captions)
-4. 🇻🇳 Vietnamese subtitles appear automatically at the bottom of your screen
+3. Click the extension icon to open the popup settings.
+4. Select your **Source Language** (default: Auto-detect) and **Target Language** (e.g., Vietnamese, Japanese, English).
+5. Enable live captions in Teams (More → Language and speech → Turn on live captions)
+7. When you save your transcript (or when auto-save triggers), the extension will automatically download two files: the original meeting transcript, and a `_translated.txt` file containing the side-by-side translation.
 
+## Key Features
+
+- **Real-time translation overlay**: Drag, resize, and toggle visibility.
+- **Dynamic language routing**: Set your Source and Target languages from the extension popup.
+- **Dual Transcript Export**: Save the transcript and automatically get a translated version: `[12:23:07 AM] Speaker: [Translate] auto→ja: "Hôm nay thời tiết thế nào?" → "今日の天気はどうですか？"`
 ## Overlay Controls
 
 | Action | How |
@@ -91,7 +96,7 @@ Teams updates live captions constantly as a person speaks. To prevent the transl
 You can customize this wait time by editing `Live-Captions-Saver/teams-captions-saver/translation-bridge.js`:
 ```javascript
 // Line 25
-const DEBOUNCE_MS = 1500; 
+const DEBOUNCE_MS = 1100; 
 ```
 * **Decrease (e.g., `900`)**: Translations appear faster, but might flicker or translate twice if the speaker pauses.
 * **Increase (e.g., `2000`)**: Translations wait longer to appear, but are highly stable and accurate.

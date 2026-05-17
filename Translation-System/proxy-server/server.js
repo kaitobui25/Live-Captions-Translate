@@ -56,7 +56,7 @@ app.listen(PORT, () => {
   console.log('╚══════════════════════════════════════════════════╝');
   console.log(`  URL:      http://localhost:${PORT}`);
   console.log(`  Provider: ${process.env.PROVIDER || 'google'}`);
-  console.log(`  Route:    ${process.env.SOURCE_LANG || 'ja'} → ${process.env.TARGET_LANG || 'vi'}`);
+  console.log(`  Route:    Dynamic (Configured via Extension)`);
   console.log('');
   console.log('  Health:   GET  http://localhost:' + PORT + '/health');
   console.log('  Translate: POST http://localhost:' + PORT + '/translate');

@@ -57,6 +57,11 @@ router.post('/', async (req, res) => {
     return res.status(400).json({ error: 'text must not be empty' });
   }
 
+  // Bypass translation if source and target languages are the same
+  if (sourceLang === targetLang) {
+    return res.json({ translatedText: trimmed, sourceLang, targetLang, cached: true });
+  }
+
   // Cache hit
   const cached = getCached(trimmed, targetLang);
   if (cached) {

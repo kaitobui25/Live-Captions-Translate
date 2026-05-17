@@ -253,6 +253,26 @@ async function saveTranscript(meetingTitle, transcriptArray, aliases, format, re
     // Add extension to filename
     const fullFilename = `${filename}.${extension}`;
     downloadFile(fullFilename, content, mimeType, saveAsPrompt);
+
+    // Save translated version if any translations exist
+    const translatedTranscript = processedTranscript.filter(t => t.TranslatedText);
+    if (translatedTranscript.length > 0) {
+        let translatedContent = '';
+        if (processedAttendeeReport && processedAttendeeReport.totalUniqueAttendees > 0) {
+            translatedContent += `=== MEETING ATTENDEES ===\nTotal Attendees: ${processedAttendeeReport.totalUniqueAttendees}\nMeeting Start: ${new Date(processedAttendeeReport.meetingStartTime).toLocaleString()}\n\nAttendee List:\n`;
+            processedAttendeeReport.attendeeList.forEach(name => {
+                translatedContent += `- ${name}\n`;
+            });
+            translatedContent += '\n=== TRANSLATED TRANSCRIPT ===\n';
+        }
+
+        translatedContent += translatedTranscript.map(entry => {
+            return `[${entry.Time}] ${entry.Name}: [Translate] ${entry.SourceLang || 'auto'}→${entry.TargetLang || 'ja'}: "${entry.Text}" → "${entry.TranslatedText}"`;
+        }).join('\n');
+        
+        const translatedFilename = `${filename}_translated.txt`;
+        downloadFile(translatedFilename, translatedContent, 'text/plain', false);
+    }
 }
 
 // --- State Management ---
@@ -487,6 +507,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
                             speaker,
                             originalText: text,
                             translatedText,
+                            sourceLang,
+                            targetLang
                         }).catch(() => {}); // Tab may have navigated away
                     }
 

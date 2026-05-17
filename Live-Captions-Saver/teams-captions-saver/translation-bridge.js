@@ -22,10 +22,32 @@
   if (window.__translationBridgeLoaded) return;
   window.__translationBridgeLoaded = true;
 
-  const DEBOUNCE_MS    = 1500; // Tăng lên 1500ms để chờ Teams sửa chữ xong mới dịch
+  const DEBOUNCE_MS    = 1100; // Tăng lên 1500ms để chờ Teams sửa chữ xong mới dịch
   const FLUSH_CHECK_MS = 700;  // How often to check for disappeared captions
-  const SOURCE_LANG    = 'ja';
-  const TARGET_LANG    = 'vi';
+  let SOURCE_LANG    = 'auto';
+  let TARGET_LANG    = 'vi';
+
+  // Load language settings
+  chrome.storage.sync.get(['sourceLanguage', 'targetLanguage'], function(result) {
+    if (result.sourceLanguage) {
+      SOURCE_LANG = result.sourceLanguage;
+    }
+    if (result.targetLanguage) {
+      TARGET_LANG = result.targetLanguage;
+    }
+  });
+
+  // Listen for changes
+  chrome.storage.onChanged.addListener(function(changes, namespace) {
+    if (namespace === 'sync') {
+      if (changes.sourceLanguage) {
+        SOURCE_LANG = changes.sourceLanguage.newValue;
+      }
+      if (changes.targetLanguage) {
+        TARGET_LANG = changes.targetLanguage.newValue;
+      }
+    }
+  });
 
   const CAPTION_SELECTOR = "[data-tid='closed-caption-v2-window-wrapper'], [data-tid='closed-captions-renderer'], [data-tid*='closed-caption']";
   const MESSAGE_SELECTOR = '.fui-ChatMessageCompact';
@@ -57,6 +79,13 @@
     // Mark as "in-flight / done" BEFORE the async call so no duplicate
     // can sneak in during the await.
     translatedCache.set(captionKey, text);
+
+    if (SOURCE_LANG === TARGET_LANG) {
+      if (window.__captionOverlay) {
+        window.__captionOverlay.showTranslation(captionKey, speaker, text, text);
+      }
+      return;
+    }
 
     try {
       const response = await chrome.runtime.sendMessage({

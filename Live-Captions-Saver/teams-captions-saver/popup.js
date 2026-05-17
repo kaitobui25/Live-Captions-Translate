@@ -23,6 +23,8 @@ const UI_ELEMENTS = {
     deleteTemplateBtn: document.getElementById('deleteTemplateBtn'),
     customTemplatesGroup: document.getElementById('customTemplatesGroup'),
     aiInstructions: document.getElementById('aiInstructions'),
+    sourceLanguage: document.getElementById('sourceLanguage'),
+    targetLanguage: document.getElementById('targetLanguage'),
     speakerAliasList: document.getElementById('speaker-alias-list'),
     promptButtons: document.querySelectorAll('.prompt-button'),
     // Session History Elements
@@ -261,7 +263,9 @@ async function loadSettings() {
         'trackAttendees',
         'autoOpenAttendees',
         'timestampFormat',
-        'filenamePattern'
+        'filenamePattern',
+        'sourceLanguage',
+        'targetLanguage'
     ]);
 
     UI_ELEMENTS.autoEnableCaptionsToggle.checked = !!settings.autoEnableCaptions;
@@ -280,6 +284,14 @@ async function loadSettings() {
     currentDefaultFormat = settings.defaultSaveFormat || 'txt';
     UI_ELEMENTS.defaultSaveFormatSelect.value = currentDefaultFormat;
     updateSaveButtonText(currentDefaultFormat);
+
+    if (UI_ELEMENTS.sourceLanguage) {
+        UI_ELEMENTS.sourceLanguage.value = settings.sourceLanguage || 'auto';
+    }
+
+    if (UI_ELEMENTS.targetLanguage) {
+        UI_ELEMENTS.targetLanguage.value = settings.targetLanguage || 'vi';
+    }
 }
 
 // --- Event Handling ---
@@ -290,6 +302,18 @@ function setupEventListeners() {
         chrome.storage.sync.set({ defaultSaveFormat: currentDefaultFormat });
         updateSaveButtonText(currentDefaultFormat);
     });
+
+    if (UI_ELEMENTS.sourceLanguage) {
+        UI_ELEMENTS.sourceLanguage.addEventListener('change', (e) => {
+            chrome.storage.sync.set({ sourceLanguage: e.target.value });
+        });
+    }
+
+    if (UI_ELEMENTS.targetLanguage) {
+        UI_ELEMENTS.targetLanguage.addEventListener('change', (e) => {
+            chrome.storage.sync.set({ targetLanguage: e.target.value });
+        });
+    }
 
     UI_ELEMENTS.trackCaptionsToggle.addEventListener('change', (e) => {
         chrome.storage.sync.set({ trackCaptions: e.target.checked });

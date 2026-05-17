@@ -937,6 +937,16 @@ chrome.runtime.onMessage.addListener((request, _sender, sendResponse) => {
             })();
             return true; // Will respond asynchronously
         
+        case 'show_translation':
+            const { captionKey, translatedText, sourceLang, targetLang, originalText } = request;
+            const caption = transcriptArray.find(c => c.key === captionKey);
+            if (caption) {
+                caption.TranslatedText = translatedText;
+                caption.SourceLang = sourceLang || 'auto';
+                caption.TargetLang = targetLang || 'vi';
+            }
+            break;
+        
         default:
             console.log("Unhandled message received in content script:", request.message);
             break;
